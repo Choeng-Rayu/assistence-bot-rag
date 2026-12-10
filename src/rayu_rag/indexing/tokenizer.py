@@ -171,6 +171,10 @@ def tokenize(text: str, *, for_query: bool = False) -> list[str]:
        ``rayu_sk_live_xxx``  →  ``["rayu_sk_live_xxx", "rayu", "sk", "live", "xxx"]``
     5. Non-identifier tokens are light-stemmed.
 
+    Repeated terms are **preserved** (not de-duplicated): the caller needs the
+    true term frequency per chunk for BM25/TF-IDF, and positional token counts
+    for ``doc_lengths``/``avgdl``.
+
     *for_query* does not change the algorithm today but is reserved for
     future query-time relaxations (e.g. skip stemming for very short queries).
     """
@@ -185,12 +189,10 @@ def tokenize(text: str, *, for_query: bool = False) -> list[str]:
     raw_tokens: list[str] = re.findall(r"[a-z0-9][a-z0-9_.@-]*[a-z0-9]|[a-z0-9]", text)
 
     terms: list[str] = []
-    seen: set[str] = set()
 
     def _add(term: str) -> None:
-        """Add *term* to terms if non-empty, non-stopword, and not duplicate."""
-        if term and term not in _STOPWORDS and term not in seen:
-            seen.add(term)
+        """Append *term* if non-empty and not a stopword (duplicates kept)."""
+        if term and term not in _STOPWORDS:
             terms.append(term)
 
     for raw in raw_tokens:
@@ -203,6 +205,10 @@ def tokenize(text: str, *, for_query: bool = False) -> list[str]:
             # Also index each alphanumeric part individually
             parts = [p for p in _ID_SPLIT_RE.split(raw) if p]
             for part in parts:
+                # A single-part identifier (e.g. "429") splits to itself; skip
+                # it so the term is not counted twice (tf would be inflated).
+                if part == raw:
+                    continue
                 # Stem the individual parts unless they look like a sub-identifier
                 if _is_identifier(part):
                     _add(part)

@@ -1,3 +1,4 @@
+
 # 20. How tokens are charged
 
 This page is the exact math behind a credit charge on **Rayu-hosted** models:
@@ -5,12 +6,18 @@ how the four token buckets are counted, what each bucket costs, and how
 precision and rounding work.
 
 > TL;DR
+>
 > - You are charged from the model's **actual reported usage**, never an
 >   estimate.
 > - Each model has four **absolute per-1M-credit rates** (credits per
 >   1,000,000 tokens in each bucket).
 > - Cache reads are heavily discounted; a failed request costs 0.
-> - Sub-credit precision means a tiny request is charged tiny, not zero and not
+> - Sub-credit precision means a tiny request is charged tiny, not zero and not| col1 | col2 | col3 |
+>   | ---- | ---- | ---- |
+>   |      |      |      |
+>   |      |      |      |
+>
+>
 >   rounded up.
 
 ---
@@ -31,23 +38,23 @@ where each `r…` is that model's **credits per 1,000,000 tokens** for that
 bucket — an absolute price, not a multiplier. Four buckets because real
 providers price them differently:
 
-| Bucket | What it is |
-|---|---|
-| **input** | Fresh prompt tokens (cache miss). |
-| **output** | Completion tokens the model generated. |
-| **cacheRead** | Prompt tokens served from the provider's prompt cache. |
+| Bucket               | What it is                                                     |
+| -------------------- | -------------------------------------------------------------- |
+| **input**      | Fresh prompt tokens (cache miss).                              |
+| **output**     | Completion tokens the model generated.                         |
+| **cacheRead**  | Prompt tokens served from the provider's prompt cache.         |
 | **cacheWrite** | Prompt tokens written into the cache when a prefix is created. |
 
 ## Sample rates (current defaults)
 
 These are current rates for a few hosted models, in **credits per 1M tokens**:
 
-| Model (id) | rIn | rOut | rRead | rWrite |
-|---|---:|---:|---:|---:|
-| DeepSeek V4 Flash (`deepseek-v4-flash`) | 330 | 330 | 33 | 330 |
-| DeepSeek V4 Pro (`deepseek-v4-pro`) — the reference tier | 1,000 | 1,000 | 100 | 1,000 |
-| LongCat 2.0 (`longcat-2`) | 500 | 2,000 | 10 | 500 |
-| GLM-5.2 (`glm-5.2`) | 2,500 | 2,500 | 250 | 2,500 |
+| Model (id)                                                  |   rIn |  rOut | rRead | rWrite |
+| ----------------------------------------------------------- | ----: | ----: | ----: | -----: |
+| DeepSeek V4 Flash (`deepseek-v4-flash`)                   |   330 |   330 |    33 |    330 |
+| DeepSeek V4 Pro (`deepseek-v4-pro`) — the reference tier | 1,000 | 1,000 |   100 |  1,000 |
+| LongCat 2.0 (`longcat-2`)                                 |   500 | 2,000 |    10 |    500 |
+| GLM-5.2 (`glm-5.2`)                                       | 2,500 | 2,500 |   250 |  2,500 |
 
 Reading the table: on DeepSeek V4 Flash, 1,000,000 output tokens cost 330
 credits; on GLM-5.2 the same million cost 2,500. LongCat costs 4× more for output
@@ -96,12 +103,12 @@ request is not charged twice.
 
 A typical agentic turn on **DeepSeek V4 Pro** (rates 1,000 / 1,000 / 100 / 1,000):
 
-| Bucket | Tokens | Rate (credits/1M) | Rate × tokens |
-|---|---:|---:|---:|
-| Fresh input | 20,000 | 1,000 | 20,000,000 |
-| Cache read | 80,000 | 100 | 8,000,000 |
-| Output | 2,000 | 1,000 | 2,000,000 |
-| **Total** | 102,000 | | 30,000,000 |
+| Bucket          |  Tokens | Rate (credits/1M) | Rate × tokens |
+| --------------- | ------: | ----------------: | -------------: |
+| Fresh input     |  20,000 |             1,000 |     20,000,000 |
+| Cache read      |  80,000 |               100 |      8,000,000 |
+| Output          |   2,000 |             1,000 |      2,000,000 |
+| **Total** | 102,000 |                   |     30,000,000 |
 
 ```
 credits = 30,000,000 ÷ 1,000,000 = 30 credits
