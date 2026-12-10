@@ -68,13 +68,13 @@ assistence-bot-rag/
 
 ## Ownership
 
-| Owner | Role | Files |
-|---|---|---|
-| **Rayu** | Integration, foundation, docs | `pyproject.toml`, `src/rayu_rag/{__init__,__main__,cli,config,contracts,io}.py`, `tests/conftest.py`, `tests/fixtures/**`, `tests/test_contracts.py`, `README.md`, `docs/**`, CI, Makefile |
-| **Nike** | Corpus and chunking | `data/docs/**`, `scripts/copy_docs.sh`, `scripts/check_docs.sh`, `src/rayu_rag/corpus/**` |
-| **Somnang** | Tokenizer and inverted index | `src/rayu_rag/indexing/**`, `data/aliases.json`, `scripts/export_sqlite.py` |
-| **Tanchhay** | Ranking and evaluation | `src/rayu_rag/ranking/**`, `src/rayu_rag/evaluation/**`, `eval/**`, `reports/**` |
-| **Reach** | RAG, API, frontend | `src/rayu_rag/rag/**`, `src/rayu_rag/api/**`, `web/**`, `.env.example` |
+| Owner              | Role                          | Files                                                                                                                                                                                                    |
+| ------------------ | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Rayu**     | Integration, foundation, docs | `pyproject.toml`, `src/rayu_rag/{__init__,__main__,cli,config,contracts,io}.py`, `tests/conftest.py`, `tests/fixtures/**`, `tests/test_contracts.py`, `README.md`, `docs/**`, CI, Makefile |
+| **Nike**     | Corpus and chunking           | `data/docs/**`, `scripts/copy_docs.sh`, `scripts/check_docs.sh`, `src/rayu_rag/corpus/**`                                                                                                        |
+| **Somnang**  | Tokenizer and inverted index  | `src/rayu_rag/indexing/**`, `data/aliases.json`, `scripts/export_sqlite.py`                                                                                                                        |
+| **Tanchhay** | Ranking and evaluation        | `src/rayu_rag/ranking/**`, `src/rayu_rag/evaluation/**`, `eval/**`, `reports/**`                                                                                                                 |
+| **Reach**    | RAG, API, frontend            | `src/rayu_rag/rag/**`, `src/rayu_rag/api/**`, `web/**`, `.env.example`                                                                                                                           |
 
 Only Rayu edits `contracts.py` and `cli.py`. Every other file has exactly one
 owner. Do not edit another member's files; report interface problems instead.
@@ -83,48 +83,34 @@ owner. Do not edit another member's files; report interface problems instead.
 
 ### Nike — corpus
 
-- [x] `corpus/chunker.py`: GitHub heading slugify, ATX headings outside fences,
-      H1 + intro preamble, ≤1,800-char line-boundary splits, `x`/`x-1` de-dup,
-      chunk ids `<slug>`, `<slug>#<heading>`, `<slug>#<heading>~2`.
-- [x] `corpus/prepare.py`: read `data/docs/*.md`, chunk, write
-      `documents.jsonl` + `chunks.jsonl` deterministically.
-- [x] `corpus/manifest.py`: provenance + per-file SHA-256; `verify_manifest`
-      returns `[]` when valid.
-- [x] Add chunk-id stability and manifest tests.
+- [ ] `corpus/chunker.py`: GitHub heading slugify, ATX headings outside fences,
+  H1 + intro preamble, ≤1,800-char line-boundary splits, `x`/`x-1` de-dup,
+  chunk ids `<slug>`, `<slug>#<heading>`, `<slug>#<heading>~2`.
+- [ ] `corpus/prepare.py`: read `data/docs/*.md`, chunk, write
+  `documents.jsonl` + `chunks.jsonl` deterministically.
+- [ ] `corpus/manifest.py`: provenance + per-file SHA-256; `verify_manifest`
+  returns `[]` when valid.
+- [ ] Add chunk-id stability and manifest tests.
 
-### Somnang — indexing
-
-- [ ] `indexing/tokenizer.py`: NFKC, lowercase, split on non-alphanumeric,
-      stopwords keeping `not`/`no`/`without`, light stemming with identifier
-      exceptions; index identifiers whole **and** split.
-- [ ] `indexing/postings.py`: sorted postings, linear merge `intersect`,
-      `union`, `complement`.
-- [ ] `indexing/boolean.py`: recursive-descent parser and evaluator.
-- [ ] `indexing/builder.py` / `store.py`: byte-stable `index.json` +
-      `chunks.jsonl`.
-- [ ] Golden tokenizer cases for `rayu_sk_live_...`,
-      `deepseek-v4.1-flash-cloud`, `429`.
 
 ### Tanchhay — ranking and evaluation
 
-- [x] `ranking/keyword.py`: exact port of `scoreSection()` (constants fixed in
-      the module docstring).
-- [x] `ranking/tfidf.py`, `bm25.py`, `fusion.py`: baselines and the production
-      candidate; tune `k1`/`b`/`alpha` on the dev split only.
-- [x] `ranking/retrieve.py`: k and character budget, refusal, fallback.
-- [x] `evaluation/*`: metrics, bootstrap CI, κ, pooling, harness, report.
-- [x] Add seed queries/qrels under `eval/`, then run `eval --split dev`.
-      Tuned on dev only: BM25 `k1=1.2, b=0.75` (grid optimum), fusion `alpha=0.5`
-      (`python scripts/tune_rankers.py`). Eval set: 60 queries (40 dev / 20 test) in `eval/`.
+- [ ] `ranking/keyword.py`: exact port of `scoreSection()` (constants fixed in
+  the module docstring).
+- [ ] `ranking/tfidf.py`, `bm25.py`, `fusion.py`: baselines and the production
+  candidate; tune `k1`/`b`/`alpha` on the dev split only.
+- [ ] `ranking/retrieve.py`: k and character budget, refusal, fallback.
+- [ ] `evaluation/*`: metrics, bootstrap CI, κ, pooling, harness, report.
+- [ ] Add seed queries/qrels under `eval/`, then run `eval --split dev`.
 
 ### Reach — RAG and API
 
 - [ ] `rag/prompt.py`: retrieval query, `<docs>` blocks, message assembly.
 - [ ] `rag/llm.py`, `stream.py`: mock mode + gateway SSE parsing.
 - [ ] `rag/citations.py`, `refusal.py`: citation mapping, pills, refusal and
-      threshold calibration.
+  threshold calibration.
 - [ ] `api/*`: FastAPI app, chat NDJSON stream, health, docs, debug retrieve,
-      validation, origin, rate limits.
+  validation, origin, rate limits.
 - [ ] `web/`: single-page vanilla chat UI (no build step).
 
 ### Rayu — integration
@@ -144,7 +130,7 @@ The 14 documents in `data/docs/` are frozen copies from
 14 and they are authoritative — `21-policies` is included. Do not edit the
 frozen docs; re-copy from a pinned commit instead.
 
-## Deferred work
+## Deferred wo
 
 - Web crawling (Lab 5) and web-only queries; the proposal's 10 web-only queries
   move to a deferred file.

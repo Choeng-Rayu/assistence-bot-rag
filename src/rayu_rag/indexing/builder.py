@@ -16,7 +16,7 @@ __all__ = ["build_index"]
 
 # Increment this string whenever the tokenizer algorithm changes so that
 # cached indexes built with an old tokenizer are detected as stale.
-TOKENIZER_VERSION = "1"
+TOKENIZER_VERSION = "2"
 
 
 def _corpus_version(chunks: Sequence[Chunk], manifest: dict) -> str:
