@@ -48,11 +48,6 @@ SUBPACKAGES = (
 #: One representative stub per package: (callable, args, expected owner).
 # NOTE: indexing (Somnang), ranking and evaluation (Tanchhay) are implemented.
 REPRESENTATIVE_STUBS = (
-    (
-        "rag",
-        lambda: __import__("rayu_rag.rag", fromlist=["build_messages"]).build_messages((), ()),
-        "Reach",
-    ),
     ("api", lambda: __import__("rayu_rag.api", fromlist=["create_app"]).create_app(), "Reach"),
 )
 
@@ -110,12 +105,13 @@ def test_every_not_implemented_error_is_owner_tagged() -> None:
             )
             tagged += 1
 
-    assert tagged >= 10, "expected many owner-tagged stubs"
+    # rag is implemented; only the api stubs (Reach) remain.
+    assert tagged >= 1, "expected the remaining api stubs to be owner-tagged"
 
 
 def test_each_subpackage_has_owner_tagged_stubs() -> None:
-    # Only rag and api (Reach) still carry stubs.
-    for package in ("rayu_rag.rag", "rayu_rag.api"):
+    # Only api (Reach) still carries stubs.
+    for package in ("rayu_rag.api",):
         directory = SRC_ROOT / package.rsplit(".", 1)[-1]
         text = "\n".join(
             path.read_text(encoding="utf-8") for path in sorted(directory.rglob("*.py"))

@@ -2,13 +2,13 @@
 
 ``SYSTEM_PROMPT`` and ``CANONICAL_FACTS`` are data copied verbatim from the
 reference implementation (commit ``486bab47797719a893e6aae9b9363460cd7f9cce``).
-The assembly functions are scaffold stubs.
 
 Owner: Reach.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 from ..contracts import ChatMessage, Chunk
@@ -50,11 +50,20 @@ CANONICAL_FACTS = """CANONICAL FACTS (stable and safe to state):
 
 __all__ = [
     "CANONICAL_FACTS",
+    "NO_DOCS_INSTRUCTION",
     "SYSTEM_PROMPT",
     "build_messages",
     "build_retrieval_query",
     "docs_block",
 ]
+
+
+NO_DOCS_INSTRUCTION = (
+    "Doc excerpts: none. No doc excerpts matched this question. Say that you "
+    "could not find the answer in the Rayu docs and link /docs."
+)
+
+_WS_RE = re.compile(r"\s+")
 
 
 def build_retrieval_query(
@@ -67,11 +76,16 @@ def build_retrieval_query(
     Take the last *max_user_turns* user messages, trim each, drop empties, join
     with single spaces, collapse whitespace, and cap to the tail *max_chars*
     characters (the newest words are what the visitor is asking about).
-
-    TODO(Reach): implement the tail-capped retrieval-query builder.
     """
 
-    raise NotImplementedError("TODO(Reach): implement build_retrieval_query")
+    if max_user_turns <= 0 or max_chars <= 0:
+        return ""
+    user_turns = [m.content.strip() for m in messages if m.role == "user"]
+    user_turns = [t for t in user_turns if t][-max_user_turns:]
+    query = _WS_RE.sub(" ", " ".join(user_turns)).strip()
+    if len(query) > max_chars:
+        query = query[-max_chars:].lstrip()
+    return query
 
 
 def docs_block(chunks: Sequence[Chunk]) -> str:
@@ -87,11 +101,18 @@ def docs_block(chunks: Sequence[Chunk]) -> str:
     Blocks are separated by a blank line and prefixed with ``Doc excerpts:``.
     With no chunks, return the "no doc excerpts matched" instruction pointing at
     ``/docs``.
-
-    TODO(Reach): implement docs_block.
     """
 
-    raise NotImplementedError("TODO(Reach): implement docs_block")
+    if not chunks:
+        return NO_DOCS_INSTRUCTION
+    blocks = [
+        f'<docs id="{c.chunk_id}" source="{c.url}">\n'
+        f"[{c.title} \u2014 {c.heading}]\n"
+        f"{c.text.strip()}\n"
+        "</docs>"
+        for c in chunks
+    ]
+    return "Doc excerpts:\n\n" + "\n\n".join(blocks)
 
 
 def build_messages(
@@ -103,8 +124,13 @@ def build_messages(
     Exactly one ``system`` message (``SYSTEM_PROMPT`` + ``CANONICAL_FACTS`` +
     :func:`docs_block`) followed by the user/assistant conversation. Any stray
     ``system`` turn is dropped so a caller cannot override the system prompt.
-
-    TODO(Reach): implement build_messages.
     """
 
-    raise NotImplementedError("TODO(Reach): implement build_messages")
+    system = "\n\n".join((SYSTEM_PROMPT, CANONICAL_FACTS, docs_block(chunks)))
+    out: list[dict[str, str]] = [{"role": "system", "content": system}]
+    out.extend(
+        {"role": m.role, "content": m.content}
+        for m in messages
+        if m.role in ("user", "assistant")
+    )
+    return out
