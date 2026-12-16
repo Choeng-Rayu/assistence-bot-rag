@@ -13,7 +13,6 @@ __all__ = ["STATUS_FOR_CODE", "error_response"]
 STATUS_FOR_CODE = {
     "invalid_request": 400,
     "forbidden_origin": 403,
-    "not_found": 404,
     "rate_limited": 429,
     "not_configured": 503,
     "upstream_auth": 502,

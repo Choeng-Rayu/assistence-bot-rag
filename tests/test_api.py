@@ -316,9 +316,23 @@ def test_chat_mid_stream_failure_is_error_event(tmp_path: Path, tiny_loaded_inde
 
 # --- app wiring -------------------------------------------------------------
 
-def test_missing_index_fails_with_hint(tmp_path: Path) -> None:
+def test_missing_index_and_chunks_fails_with_hint(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError, match="build-index"):
         create_app(_config(tmp_path))
+
+
+def test_missing_index_falls_back_to_chunks(tmp_path: Path, repo_root: Path) -> None:
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    (corpus / "chunks.jsonl").write_text((repo_root / "tests/fixtures/tiny_chunks.jsonl").read_text())
+    app = create_app(_config(tmp_path, corpus_dir=corpus, ranker="bm25", debug=True))
+    client = TestClient(app)
+    health = client.get("/api/health").json()
+    assert health["index_version"] == "unindexed" and health["chunk_count"] > 0
+    word = app.state.index.chunks[0].text.split()[-1]
+    body = client.get("/api/retrieve", params={"q": word}).json()
+    assert body["used_fallback"] is True and body["hits"]
+    assert _chat(client, word).status_code == 200
 
 
 def test_frontend_served_when_present(tmp_path: Path, tiny_loaded_index) -> None:
@@ -331,6 +345,22 @@ def test_frontend_served_when_present(tmp_path: Path, tiny_loaded_index) -> None
     assert client.get("/static/app.js").text == "console.log(1)"
 
 
-def test_root_without_frontend_is_404_envelope(client: TestClient) -> None:
-    response = client.get("/")
-    assert response.status_code == 404 and response.json()["error"] == "not_found"
+def test_frontend_gets_docs_site_base(tmp_path: Path, tiny_loaded_index) -> None:
+    web = tmp_path / "web"
+    web.mkdir()
+    (web / "index.html").write_text('<meta name="docs-site-base" content="__DOCS_SITE_BASE__">')
+    config = _config(tmp_path, docs_site_base='https://docs.example/"x')
+    page = TestClient(create_app(config, index=tiny_loaded_index, web_dir=web)).get("/").text
+    assert page == '<meta name="docs-site-base" content="https://docs.example/&quot;x">'
+
+
+def test_real_frontend_is_served(tmp_path: Path, tiny_loaded_index, repo_root: Path) -> None:
+    client = TestClient(create_app(_config(tmp_path), index=tiny_loaded_index, web_dir=repo_root / "web"))
+    page = client.get("/").text
+    assert 'content="https://rayucode.com"' in page and "/static/app.js" in page
+    for asset in ("app.js", "style.css"):
+        assert client.get(f"/static/{asset}").status_code == 200
+
+
+def test_root_without_frontend_is_404(client: TestClient) -> None:
+    assert client.get("/").status_code == 404
