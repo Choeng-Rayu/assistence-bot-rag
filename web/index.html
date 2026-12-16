@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="docs-site-base" content="__DOCS_SITE_BASE__">
+  <title>RayuCode support</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <h1 class="brand">RayuCode support</h1>
+    <p class="tagline">Answers from the Rayu docs, with the pages they came from.</p>
+  </header>
+
+  <div class="layout">
+    <nav class="shelf" aria-labelledby="shelf-title">
+      <h2 id="shelf-title" class="shelf-title">The docs</h2>
+      <p class="shelf-note">Pages used in the latest answer are highlighted.</p>
+      <ol class="shelf-list" id="shelf"></ol>
+    </nav>
+
+    <main class="chat">
+      <div class="log" id="log" aria-live="polite" aria-busy="false">
+        <section class="empty" id="empty">
+          <h2 class="empty-title">Ask about installing, plans, API keys or the CLI.</h2>
+          <p class="empty-text">Try one of these:</p>
+          <ul class="starters" id="starters">
+            <li><button type="button">How do I install Rayu on Windows?</button></li>
+            <li><button type="button">What does a 429 response from the API mean?</button></li>
+            <li><button type="button">Can one API key call several models?</button></li>
+            <li><button type="button">How are token credits charged?</button></li>
+          </ul>
+        </section>
+      </div>
+
+      <form class="composer" id="composer">
+        <label class="sr-only" for="input">Your question</label>
+        <textarea id="input" rows="2" maxlength="2000" placeholder="Ask a question about Rayu" required></textarea>
+        <button type="submit" class="send" id="send">Ask</button>
+      </form>
+      <p class="hint" id="hint">Enter to send, Shift+Enter for a new line.</p>
+    </main>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
