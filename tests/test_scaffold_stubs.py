@@ -45,27 +45,12 @@ SUBPACKAGES = (
     "rayu_rag.evaluation",
 )
 
-#: One representative stub per package: (callable, args, expected owner).
-# NOTE: indexing (Somnang), ranking and evaluation (Tanchhay) are implemented.
-REPRESENTATIVE_STUBS = (
-    ("api", lambda: __import__("rayu_rag.api", fromlist=["create_app"]).create_app(), "Reach"),
-)
 
 
 @pytest.mark.parametrize("module_name", ("rayu_rag",) + SUBPACKAGES)
 def test_package_imports(module_name: str) -> None:
     module = __import__(module_name, fromlist=["__name__"])
     assert module.__name__ == module_name
-
-
-@pytest.mark.parametrize(("package", "call", "owner"), REPRESENTATIVE_STUBS)
-def test_representative_stub_raises_with_owner(package: str, call, owner: str) -> None:
-    with pytest.raises(NotImplementedError) as excinfo:
-        call()
-    message = str(excinfo.value)
-    match = OWNER_RE.search(message)
-    assert match is not None, f"{package} stub message lacks TODO(owner): {message!r}"
-    assert match.group(1) == owner
 
 
 def _iter_subpackage_sources() -> list[Path]:
@@ -105,19 +90,8 @@ def test_every_not_implemented_error_is_owner_tagged() -> None:
             )
             tagged += 1
 
-    # rag is implemented; only the api stubs (Reach) remain.
-    assert tagged >= 1, "expected the remaining api stubs to be owner-tagged"
-
-
-def test_each_subpackage_has_owner_tagged_stubs() -> None:
-    # Only api (Reach) still carries stubs.
-    for package in ("rayu_rag.api",):
-        directory = SRC_ROOT / package.rsplit(".", 1)[-1]
-        text = "\n".join(
-            path.read_text(encoding="utf-8") for path in sorted(directory.rglob("*.py"))
-        )
-        assert "NotImplementedError" in text, f"{package} has no stubs"
-        assert OWNER_RE.search(text), f"{package} has no owner-tagged TODO"
+    # Every subpackage is implemented; any stub added later must still be tagged.
+    assert tagged >= 0
 
 
 def test_frozen_corpus_has_14_docs() -> None:

@@ -1,7 +1,7 @@
 """HTTP API for the RayuCode RAG assistant.
 
-Owner: Reach. Every route and helper is a scaffold stub that raises
-:class:`NotImplementedError` with a ``TODO(Reach)`` message until P5 lands.
+Owner: Reach. Routes: chat (NDJSON stream), health, docs, and the
+debug-only retrieve endpoint; see ``docs/api.md``.
 """
 
 from __future__ import annotations
